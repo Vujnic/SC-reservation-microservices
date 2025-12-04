@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+
+  userdb:
+    image: postgres:15
+    container_name: userdb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: userdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - userdb_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  reservationdb:
+    image: postgres:15
+    container_name: reservationdb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: reservationdb
+    ports:
+      - "5434:5432"
+    volumes:
+      - reservationdb_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - backend
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8888:80"
+    depends_on:
+      - userdb
+      - reservationdb
+    networks:
+      - backend
+
+networks:
+  backend:
+
+volumes:
+  userdb_data:
+  reservationdb_data:
